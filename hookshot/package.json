@@ -5,21 +5,32 @@
   "main": "server.js",
   "scripts": {
     "dev": "nodemon server.js",
-    "start": "node server.js"
+    "start": "node server.js",
+    "worker": "nodemon worker.js",
+    "start:worker": "node worker.js"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",
+    "bullmq": "^6.5.0",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
+    "ioredis": "^6.0.0",
     "jsonwebtoken": "^9.0.3",
-    "mongoose": "^9.10.1"
+    "mongoose": "^9.10.1",
+    "nodemailer": "^10.6.6",
+    "socket.io": "^4.8.4"
   },
   "devDependencies": {
-    "nodemon": "^3.1.0"
+    "nodemon": "^3.1.0",
+    "socket.io-client": "^4.8.4"
   },
   "allowScripts": {
-    "bcrypt@6.0.0": true
+    "bcrypt@6.0.0": true,
+    "bullmq@6.5.0": true,
+    "nodemailer@10.6.6": true,
+    "socket.io@4.8.4": true,
+    "socket.io-client@4.8.4": true
   }
 }

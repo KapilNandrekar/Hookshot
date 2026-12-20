@@ -1,4 +1,4 @@
-const TOKEN = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhYjc2MDdlNjlhOTdlOGRiZWE5ZWYxNCIsImlhdCI6MTc5MDY1ODQ1NSwiZXhwIjoxNzkwNjU5MzU1fQ.zNIBQFRWApqmNf8zb9FyM7RdEQzqQkZtHVXGegHEpE8';
+const TOKEN = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhYmYyOWUzMWEyMzEyY2ZhNzg3MGE1NSIsImlhdCI6MTc5MzE3Mjg1MSwiZXhwIjoxNzkzMTczNzUxfQ.nol9mMjii94p8G8tPb2b1HTuCsiGuG0KxHrV3nc3tv0';
 
 async function sendEvent(i) {
   const res = await fetch('http://localhost:5001/api/events', {

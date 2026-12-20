@@ -17,6 +17,7 @@ const NAV = [
   { to: '/dashboard', label: 'Overview' },
   { to: '/endpoints', label: 'Endpoints' },
   { to: '/events', label: 'Events' },
+  { to: '/deliveries', label: 'Deliveries' },
   { to: '/system', label: 'System Health' },
 ];
 const NAV_LABELS = NAV.map((item) => item.label);

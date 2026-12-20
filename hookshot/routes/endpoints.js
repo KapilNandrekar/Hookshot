@@ -46,7 +46,7 @@ router.patch('/:id', authMiddleware, async (req, res) => {
      if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
       return res.status(400).json({ error: 'Invalid endpoint ID format.' });
     }
-    const { url, active } = req.body;
+    const { url, active, maxRps } = req.body;
 
     const endpoint = await Endpoint.findOne({ _id: req.params.id, userId: req.user.id });
 
@@ -63,6 +63,13 @@ router.patch('/:id', authMiddleware, async (req, res) => {
 
     if (active !== undefined) {
       endpoint.active = active;
+    }
+
+    if (maxRps !== undefined) {
+      if (!Number.isInteger(maxRps) || maxRps < 1) {
+        return res.status(400).json({ error: 'maxRps must be a positive integer.' });
+      }
+      endpoint.maxRps = maxRps;
     }
 
     await endpoint.save();

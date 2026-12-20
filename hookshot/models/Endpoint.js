@@ -16,6 +16,15 @@ const endpointSchema = new mongoose.Schema(
       type: Boolean,
       default: true,
     },
+    maxRps: {
+      type: Number,
+      default: 10,   // documented default: 10 outbound requests per second per endpoint
+      min: [1, 'maxRps must be at least 1'],
+      validate: {
+        validator: Number.isInteger,
+        message: 'maxRps must be a positive integer',
+      },
+    },
   },
   { timestamps: true }//adds createdAt and updatedAt
 );

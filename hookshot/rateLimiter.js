@@ -1,7 +1,8 @@
 function createLimiter({ limit, windowMs }) {
   const requests = new Map();
 
-  function check(key) {
+  function check(key, limitOverride) {
+    const max = limitOverride ?? limit;
     const now = Date.now();
     const entry = requests.get(key);
 
@@ -12,9 +13,10 @@ function createLimiter({ limit, windowMs }) {
 
     entry.count += 1;
 
-    if (entry.count > limit) {
-      const retryAfterSeconds = Math.ceil((entry.resetTime - now) / 1000);
-      return { allowed: false, retryAfterSeconds };
+    if (entry.count > max) {
+      const retryAfterMs = entry.resetTime - now;
+      const retryAfterSeconds = Math.ceil(retryAfterMs / 1000);
+      return { allowed: false, retryAfterSeconds, retryAfterMs };
     }
 
     return { allowed: true };

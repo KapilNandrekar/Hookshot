@@ -25,8 +25,11 @@ export default function Signup() {
       const loginRes = await api.login(email, password);
       setLoading(false);
       if (loginRes.status === 200 && loginRes.data?.token) {
-        login(loginRes.data.token, email);
-        navigate('/dashboard');
+         login(loginRes.data.token, email);
+         if (data?.emailSent === false) {
+            toast.warning("Account created, but we couldn't send the verification email. Use \"Resend code\" on the next page.");
+        }
+        navigate('/verify-email');
         return;
       }
       navigate('/login');

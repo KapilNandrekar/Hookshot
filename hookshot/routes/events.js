@@ -3,6 +3,7 @@ const Event = require('../models/Event');
 const authMiddleware = require('../middleware/authMiddleware');
 const { getActiveEndpoints } = require('../utils/endpointHelpers');
 const { createLimiter } = require('../rateLimiter');
+const { dispatchEvent } = require('../utils/deliveryDispatcher');
 
 const eventLimiter = createLimiter({ limit: 20, windowMs: 60 * 1000 });
 const eventRateLimit = eventLimiter.middleware((req) => req.user.id);
@@ -33,6 +34,7 @@ router.post('/', authMiddleware, eventRateLimit, async (req, res) => {
         idempotencyKey,
         endpointIds,
       });
+      await dispatchEvent(event); 
 
       return res.status(201).json(event);
     } catch (err) {

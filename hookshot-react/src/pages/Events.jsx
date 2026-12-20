@@ -13,6 +13,8 @@ import {
   Table, TableHeader, TableBody, TableRow, TableHead, TableCell,
 } from '@/components/ui/table';
 import ShinyText from '../components/ShinyText';
+import { Badge } from '@/components/ui/badge';
+import { io } from 'socket.io-client';
 
 const PRESET_TYPES = [
   'invoice.paid',
@@ -38,6 +40,15 @@ function RowSkeleton() {
   );
 }
 
+function DeliveryBadge({ list }) {
+  if (!list.length) return <span className="text-muted-foreground text-sm">—</span>;
+  const n = (s) => list.filter((d) => d.status === s).length;
+  if (n('succeeded') === list.length) return <Badge>Delivered {list.length}/{list.length}</Badge>;
+  if (n('dead')) return <Badge variant="destructive">{n('dead')} failed</Badge>;
+  if (n('retrying')) return <Badge variant="secondary">Retrying</Badge>;
+  return <Badge variant="outline">Pending</Badge>;
+}
+
 export default function Events() {
   const [events, setEvents] = useState([]);
   const [type, setType] = useState('invoice.paid');
@@ -46,14 +57,53 @@ export default function Events() {
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [sending, setSending] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [deliveries, setDeliveries] = useState([]);
 
   async function refresh() {
-    const { status, data } = await api.listEvents();
-    if (status === 200) setEvents(data);
+  try {
+    const [ev, dl] = await Promise.all([api.listEvents(), api.listDeliveries()]);
+    if (ev.status === 200) setEvents(ev.data);
+    if (dl.status === 200) setDeliveries(dl.data);
+  } catch (err) {
+    console.error('Failed to load events/deliveries', err);
+  } finally {
     setLoading(false);
   }
+}
+useEffect(() => { refresh(); }, []);
 
-  useEffect(() => { refresh(); }, []);
+  // Step 6: live delivery updates over Socket.io, authenticated with the same JWT
+  useEffect(() => {
+    const token = localStorage.getItem('hookshot_token');
+    if (!token) return;
+
+    const socket = io('http://localhost:5001', { auth: { token } });
+
+    // Connected or reconnected: reload the real state from the API (MongoDB is the source of truth)
+    socket.on('connect', () => { refresh(); });
+
+    socket.on('delivery:update', (d) => {
+      let known = true;
+      setDeliveries((prev) => {
+        const i = prev.findIndex((x) => x._id === d._id);
+        if (i === -1) { known = false; return prev; }
+        if (prev[i].updatedAt && new Date(d.updatedAt) < new Date(prev[i].updatedAt)) return prev;   // ignore stale messages
+        const next = [...prev];
+        next[i] = { ...next[i], ...d };
+        return next;
+      });
+      if (!known) refresh();   // a delivery we haven't loaded yet (for example from another tab): reload
+    });
+
+    return () => socket.disconnect();
+  }, []);
+
+useEffect(() => {
+  const inFlight = deliveries.some((d) => d.status === 'pending' || d.status === 'retrying');
+  if (!inFlight) return;
+  const t = setInterval(refresh, 2000);
+  return () => clearInterval(t);
+}, [deliveries]);
 
   function handleSelectChange(value) {
     setSelectValue(value);
@@ -170,6 +220,7 @@ export default function Events() {
                 <TableRow>
                   <TableHead>Type</TableHead>
                   <TableHead>Endpoints notified</TableHead>
+                  <TableHead>Delivery</TableHead>
                   <TableHead>Sent</TableHead>
                 </TableRow>
               </TableHeader>
@@ -187,6 +238,7 @@ export default function Events() {
                 <TableRow>
                   <TableHead>Type</TableHead>
                   <TableHead>Endpoints notified</TableHead>
+                  <TableHead>Delivery</TableHead>  
                   <TableHead>Sent</TableHead>
                 </TableRow>
               </TableHeader>
@@ -195,6 +247,9 @@ export default function Events() {
                   <TableRow key={ev._id}>
                     <TableCell>{ev.type}</TableCell>
                     <TableCell>{ev.endpointIds?.length || 0}</TableCell>
+                    <TableCell>                               
+                         <DeliveryBadge list={deliveries.filter((d) => d.eventId === ev._id)} />
+                    </TableCell>
                     <TableCell>{new Date(ev.createdAt).toLocaleTimeString()}</TableCell>
                   </TableRow>
                 ))}

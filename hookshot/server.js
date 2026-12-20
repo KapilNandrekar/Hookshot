@@ -4,6 +4,8 @@ const cors = require('cors');
 const cookieParser = require('cookie-parser');
 const connectDB = require('./config/db');
 const authMiddleware = require('./middleware/authMiddleware');
+const http = require('http');
+const { initRealtime } = require('./realtime');
 
 const app = express();
 
@@ -14,6 +16,7 @@ app.use(cookieParser());
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/endpoints', require('./routes/endpoints'));
 app.use('/api/events', require('./routes/events'));
+app.use('/api/deliveries', require('./routes/deliveries'));
 
 app.get('/api/health', (req, res) => {
   res.json({ status: 'Hookshot server is running.' });
@@ -36,7 +39,9 @@ app.get('/api/debug/cache-stats', authMiddleware, (req, res) => {
 const PORT = process.env.PORT || 5001;
 
 connectDB().then(() => {
-  app.listen(PORT, () => {
+  const server = http.createServer(app);   // an explicit HTTP server that both Express and Socket.io use
+  initRealtime(server);
+  server.listen(PORT, () => {
     console.log(`Hookshot server listening on port ${PORT}`);
   });
 });

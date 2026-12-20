@@ -28,6 +28,9 @@ export const api = {
   signup: (email, password) => request('/api/auth/signup', { method: 'POST', body: { email, password } }),
   login: (email, password) => request('/api/auth/login', { method: 'POST', body: { email, password } }),
 
+  verifyEmail: (email, code) => request('/api/auth/verify-email', { method: 'POST', body: { email, code } }),
+  resendVerification: (email) => request('/api/auth/resend-verification', { method: 'POST', body: { email } }),
+
   listEndpoints: () => request('/api/endpoints'),
   createEndpoint: (url) => request('/api/endpoints', { method: 'POST', body: { url } }),
   patchEndpoint: (id, body) => request(`/api/endpoints/${id}`, { method: 'PATCH', body }),
@@ -36,6 +39,12 @@ export const api = {
   listEvents: () => request('/api/events'),
   sendEvent: (type, data, idempotencyKey) =>
     request('/api/events', { method: 'POST', body: { type, data }, headers: { 'Idempotency-Key': idempotencyKey } }),
+  listDeliveries: (eventId) =>
+  request(eventId ? `/api/deliveries?eventId=${eventId}` : '/api/deliveries'),
 
   systemHealth: () => request('/api/debug/cache-stats'),
+    listDeliveriesRecent: () => request('/api/deliveries?limit=200'),
+  getAttempts: (id) => request(`/api/deliveries/${id}/attempts`),
+  redeliver: (id, key) =>
+    request(`/api/deliveries/${id}/redeliver`, { method: 'POST', headers: { 'Idempotency-Key': key } }),
 };

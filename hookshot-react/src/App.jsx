@@ -11,6 +11,8 @@ import Events from './pages/Events';
 import SystemHealth from './pages/SystemHealth';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { Toaster } from '@/components/ui/sonner';
+import VerifyEmail from './pages/VerifyEmail';
+import Deliveries from './pages/Deliveries';
 
 function ThemedToaster() {
   const { resolvedTheme } = useThemeMode();
@@ -26,7 +28,7 @@ export default function App() {
             <Routes>
               <Route path="/login" element={<Login />} />
               <Route path="/signup" element={<Signup />} />
-
+              <Route path="/verify-email" element={<VerifyEmail />} />
               <Route
                 element={
                   <ProtectedRoute>
@@ -37,6 +39,7 @@ export default function App() {
                 <Route path="/dashboard" element={<Dashboard />} />
                 <Route path="/endpoints" element={<Endpoints />} />
                 <Route path="/events" element={<Events />} />
+                <Route path="/deliveries" element={<Deliveries />} />
                 <Route path="/system" element={<SystemHealth />} />
               </Route>
 
